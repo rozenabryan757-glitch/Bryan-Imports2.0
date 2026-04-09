@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Bryan Imports | Camisas de Time - Tamanhos BR/EU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fff;
+            color: #1a1a1a;
+            line-height: 1.4;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+        header {
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(2px);
+        }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            padding: 12px 0;
+            gap: 12px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo img {
+            height: 40px;
+            width: auto;
+            border-radius: 8px;
+        }
+        .logo h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #1e1e1e, #2c2c2c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .logo span {
+            font-weight: 300;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            color: #7c7c7c;
+            display: block;
+        }
+        .nav-links {
+            display: flex;
+            gap: 16px;
+            list-style: none;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nav-links li {
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+        }
+        .nav-links li:hover, .nav-links li.active-filter {
+            color: #000;
+            border-bottom-color: #000;
+        }
+        .header-icons {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.4rem;
+        }
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -10px;
+            background: #000;
+            color: white;
+            font-size: 0.65rem;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero {
+            background: linear-gradient(97deg, #f9f9f9 20%, #fff 80%);
+            padding: 40px 0;
+            border-bottom: 1px solid #efefef;
+        }
+        .hero-content {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        .hero-text {
+            flex: 1;
+            text-align: center;
+        }
+        .hero-text h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+        .hero-text p {
+            font-size: 0.9rem;
+            color: #4a4a4a;
+            margin-bottom: 20px;
+        }
+        .btn-primary {
+            background: #1a1a1a;
+            border: none;
+            padding: 12px 24px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .hero-image {
+            flex: 1;
+            text-align: center;
+        }
+        .hero-image img {
+            max-width: 100%;
+            border-radius: 20px;
+            max-height: 200px;
+            object-fit: cover;
+        }
+        .products-section {
+            padding: 40px 0;
+        }
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 12px;
+            justify-content: center;
+        }
+        .filter-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 16px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            border-radius: 100px;
+            color: #4f4f4f;
+            cursor: pointer;
+        }
+        .filter-btn.active-filter {
+            background: #000;
+            color: white;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        .product-img {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            background: #f5f5f5;
+        }
+        .product-info {
+            padding: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        .product-category {
+            font-size: 0.65rem;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .product-price {
+            font-weight: 800;
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        .size-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            margin-bottom: 10px;
+            background: #f9f9f9;
+        }
+        .add-to-cart {
+            background: #000;
+            color: white;
+            width: 100%;
+            padding: 8px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+        }
+        footer {
+            background: #fafafa;
+            border-top: 1px solid #ececec;
+            padding: 32px 0 20px;
+            margin-top: 40px;
+        }
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 20px;
+            text-align: center;
+        }
+        .footer-col p {
+            font-size: 0.75rem;
+        }
+        .social-icons i {
+            font-size: 1.2rem;
+            margin-right: 12px;
+        }
+        .copyright {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.65rem;
+        }
+        /* Modais responsivos */
+        .cart-modal, .checkout-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: flex-end;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .cart-modal.open, .checkout-modal.open {
+            visibility: visible;
+            opacity: 1;
+        }
+        .cart-drawer, .checkout-drawer {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        .cart-modal.open .cart-drawer, .checkout-modal.open .checkout-drawer {
+            transform: translateX(0);
+        }
+        .cart-header, .checkout-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .close-cart, .close-checkout {
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+        .cart-items-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+        .cart-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 12px;
+        }
+        .cart-item-img {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .cart-item-details {
+            flex: 1;
+        }
+        .cart-item-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .cart-item-size {
+            font-size: 0.7rem;
+            color: #666;
+        }
+        .cart-quantity button {
+            background: #f0f0f0;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        .remove-item {
+            background: none;
+            border: none;
+            color: #b91c1c;
+            font-size: 0.65rem;
+            margin-left: 8px;
+        }
+        .cart-total {
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin: 16px 0;
+            border-top: 2px solid #eee;
+            padding-top: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .checkout-btn, .finalize-whatsapp-btn {
+            background: #000;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        .empty-cart-msg {
+            text-align: center;
+            color: #8c8c8c;
+            padding: 30px 0;
+        }
+        .toast-notify {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e1e1e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            z-index: 1100;
+            opacity: 0;
+            transition: 0.2s;
+            pointer-events: none;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        #map {
+            height: 180px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+        /* Ajustes extras para telas muito pequenas */
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 12px;
+            }
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .product-title {
+                font-size: 0.8rem;
+            }
+            .product-price {
+                font-size: 0.9rem;
+            }
+            .size-select {
+                font-size: 0.65rem;
+                padding: 6px;
+            }
+            .add-to-cart {
+                font-size: 0.7rem;
+                padding: 6px;
+            }
+            .hero-text h2 {
+                font-size: 1.6rem;
+            }
+            .btn-primary {
+                padding: 10px 20px;
+                font-size: 0.8rem;
+            }
+            .nav-links li {
+                font-size: 0.75rem;
+            }
+        }
+        @media (max-width: 360px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-inner">
+        <div class="logo">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAUjo59s3lyjnFbsDlCmuUKdsPIfueFmCQgg&s"
+                <h1>BRYAN IMPORTS</h1>
+                <span>camisas de time · tamanhos BR/EU</span>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li data-filter="all" class="active-filter">Todas</li>
+            <li data-filter="brasileiro">Times BR</li>
+            <li data-filter="europeu">Times EU</li>
+            <li data-filter="selecao">Seleções</li>
+        </ul>
+        <div class="header-icons">
+            <div class="cart-icon" id="cartIcon">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container hero-content">
+        <div class="hero-text">
+            <h2>Camisas de Time<br>Novas Coleções</h2>
+            <p>Tamanhos do Brasil e Europa. Entrega para todo Rio de Janeiro.</p>
+            <button class="btn-primary" id="heroShopBtn">EXPLORAR CAMISAS</button>
+        </div>
+        <div class="hero-image">
+            <img src="https://imgcentauro-a.akamaihd.net/1024x1024/M18G6ARQA1.jpg" alt="camisas">
+        </div>
+    </div>
+</section>
+
+<section class="products-section">
+    <div class="container">
+        <div class="section-title">Camisas em Destaque</div>
+        <div class="filter-bar">
+            <button class="filter-btn active-filter" data-filter="all">Todas</button>
+            <button class="filter-btn" data-filter="brasileiro">Times BR</button>
+            <button class="filter-btn" data-filter="europeu">Times EU</button>
+            <button class="filter-btn" data-filter="selecao">Seleções</button>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+</section>
+
+<footer>
+    <div class="container footer-content">
+        <div class="footer-col">
+            <h4>BRYAN IMPORTS</h4>
+            <p>Zona Oeste - Rio de Janeiro<br>Av. das Américas, 5000 - Barra</p>
+            <p>Email: NosEcria@bryanimports.com</p>
+        </div>
+        <div class="footer-col social-icons">
+            <p><strong>Redes sociais</strong></p>
+            <i class="fab fa-instagram"></i> <strong>CriaEnos</strong><br>
+            <i class="fab fa-facebook-f"></i> <strong>CriaEnos</strong><br>
+            <i class="fab fa-twitter"></i> <strong>CriaEnos</strong>
+        </div>
+    </div>
+    <div class="container copyright">
+        <p>© 2025 Bryan Imports — camisas de time oficiais. Tamanhos BR (P ao XGG) / EU (S ao XXL).</p>
+    </div>
+</footer>
+
+<!-- Modal Carrinho -->
+<div id="cartModal" class="cart-modal">
+    <div class="cart-drawer">
+        <div class="cart-header">
+            <h3>Seu carrinho</h3>
+            <i class="fas fa-times close-cart" id="closeCartBtn"></i>
+        </div>
+        <div id="cartItemsContainer" class="cart-items-list"></div>
+        <div id="cartFooter" style="display: none;">
+            <div class="cart-total">
+                <span>Total</span>
+                <span id="cartTotalValue">R$ 0,00</span>
+            </div>
+            <button class="checkout-btn" id="goToCheckoutBtn">CONTINUAR COMPRA</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Checkout -->
+<div id="checkoutModal" class="checkout-modal">
+    <div class="checkout-drawer">
+        <div class="checkout-header">
+            <h3>Finalizar pedido</h3>
+            <i class="fas fa-times close-checkout" id="closeCheckoutBtn"></i>
+        </div>
+        <form id="checkoutForm">
+            <div class="form-group"><label>Nome completo *</label><input type="text" id="nomeCliente" required></div>
+            <div class="form-group"><label>Telefone *</label><input type="tel" id="telefoneCliente" placeholder="(21) 9 9999-9999" required></div>
+            <div class="form-group"><label>CEP *</label><input type="text" id="cep" placeholder="Digite o CEP"></div>
+            <div class="form-group"><label>Endereço *</label><input type="text" id="endereco" required></div>
+            <div class="form-group"><label>Bairro *</label><input type="text" id="bairro" required></div>
+            <div class="form-group"><label>Cidade *</label><input type="text" id="cidade" required></div>
+            <div class="form-group"><label>UF *</label><input type="text" id="uf" maxlength="2" required></div>
+            <div id="map"></div>
+            <div class="form-group"><label>Observações (tamanho, personalização)</label><textarea id="obs" rows="2"></textarea></div>
+            <button type="submit" class="finalize-whatsapp-btn">ENVIAR PEDIDO POR WHATSAPP</button>
+        </form>
+    </div>
+</div>
+<div id="toastMsg" class="toast-notify">✓ Produto adicionado</div>
+
+<script>
+    // ================= PRODUTOS (CAMISAS DE TIME COM IMAGENS ESPECÍFICAS) =================
+    const produtos = [
+        { id: 1, nome: "Camisa Flamengo I 2024", categoria: "brasileiro", preco: 249.90, imagem: "https://imgcentauro-a.akamaihd.net/1200x1200/M13PX802A2.jpg" },
+        { id: 2, nome: "Camisa Corinthians I 2024", categoria: "brasileiro", preco: 239.90, imagem: "https://acdn-us.mitiendanube.com/stores/003/391/782/products/terceira-camisa-corinthians-2024-masculina-jogador-iii-3-third-preto-branco-esportes-da-sorte-depay-garro-yuri-alberto-frente-jpg-5f7a6589b9d230c72517366501192922-1024-1024.webp" },
+        { id: 3, nome: "Camisa São Paulo I 2024", categoria: "brasileiro", preco: 229.90, imagem: "https://images.tcdn.com.br/img/img_prod/1205536/camisa_sao_paulo_i_2024_patrocinio_new_balance_original_745_1_dc9cfb1f1548d787a87b4382796ca072.jpg" },
+        { id: 4, nome: "Camisa Palmeiras I 2024", categoria: "brasileiro", preco: 259.90, imagem: "https://lojapalmeiras.vtexassets.com/arquivos/ids/187676/_0067_777230_01.jpg?v=638657305118100000" },
+        { id: 5, nome: "Camisa Barcelona 2024/25", categoria: "europeu", preco: 289.90, imagem: "https://images.tcdn.com.br/img/img_prod/1052037/camisa_barcelona_home_2024_25_vinho_5107_1_d341e920ec46adf8221fdfc56de512dc.jpg" },
+        { id: 6, nome: "Camisa Real Madrid 2024/25", categoria: "europeu", preco: 299.90, imagem: "https://maltaesportes.com.br/wp-content/uploads/2024/01/nova-camisa-i-real-madrid-branca-2024-25-masculina-jogador1.webp" },
+        { id: 7, nome: "Camisa Manchester City 2024/25", categoria: "europeu", preco: 279.90, imagem: "https://images.puma.com/image/upload/f_auto,q_auto,w_600,b_rgb:FAFAFA/global/780336/01/fnd/BRA/fmt/png" },
+        { id: 8, nome: "Camisa PSG 2024/25", categoria: "europeu", preco: 289.90, imagem: "https://imgcentauro-a.akamaihd.net/1200x1200/9837364WA6.jpg" },
+        { id: 9, nome: "Camisa Seleção Brasileira 2024", categoria: "selecao", preco: 269.90, imagem: "https://cdn.awsli.com.br/600x450/1537/1537255/produto/5652074039632f05a9.jpg" },
+        { id: 10, nome: "Camisa Argentina 2024", categoria: "selecao", preco: 269.90, imagem: "https://m.media-amazon.com/images/I/51Bpk5yhjQL.jpg" },
+        { id: 11, nome: "Camisa Portugal 2024", categoria: "selecao", preco: 259.90, imagem: "https://acdn-us.mitiendanube.com/stores/976/005/products/sem-titulo-2-b014c63f4cbeba3e8a17162172738001-1024-1024.webp" },
+        { id: 12, nome: "Camisa Inglaterra 2024", categoria: "selecao", preco: 259.90, imagem: "https://images.tcdn.com.br/img/img_prod/311840/camisa_nike_inglaterra_home_2018_55287_1_20210806222656.jpg" }
+    ];
+    const tamanhosDisponiveis = [
+        { br: "PP", eu: "XS" }, { br: "P", eu: "S" }, { br: "M", eu: "M" },
+        { br: "G", eu: "L" }, { br: "GG", eu: "XL" }, { br: "XGG", eu: "XXL" }
+    ];
+    let carrinho = [];
+    let currentFilter = "all";
+    let map;
+
+    const productsGrid = document.getElementById("productsGrid");
+    const cartCountSpan = document.getElementById("cartCount");
+    const cartModal = document.getElementById("cartModal");
+    const cartItemsContainer = document.getElementById("cartItemsContainer");
+    const cartFooter = document.getElementById("cartFooter");
+    const cartTotalValueSpan = document.getElementById("cartTotalValue");
+    const toastDiv = document.getElementById("toastMsg");
+    const checkoutModal = document.getElementById("checkoutModal");
+    const checkoutForm = document.getElementById("checkoutForm");
+
+    function showToast(msg) { toastDiv.innerText = msg; toastDiv.style.opacity = "1"; setTimeout(() => toastDiv.style.opacity = "0", 1800); }
+    function salvarCarrinho() { localStorage.setItem("bryan_cart", JSON.stringify(carrinho)); }
+    function carregarCarrinho() { const stored = localStorage.getItem("bryan_cart"); carrinho = stored ? JSON.parse(stored) : []; atualizarBadge(); renderizarCarrinhoModal(); }
+    function atualizarBadge() { const total = carrinho.reduce((acc, item) => acc + item.quantidade, 0); cartCountSpan.innerText = total; }
+    function adicionarAoCarrinho(id, tamanho) {
+        const existe = carrinho.find(item => item.id === id && item.tamanho === tamanho);
+        if (existe) existe.quantidade += 1;
+        else carrinho.push({ id, tamanho, quantidade: 1 });
+        salvarCarrinho(); atualizarBadge(); renderizarCarrinhoModal();
+        const nomeProd = produtos.find(p => p.id === id)?.nome; showToast(`✓ ${nomeProd} (${tamanho}) adicionada`);
+    }
+    function removerItemCarrinho(id, tamanho) { carrinho = carrinho.filter(item => !(item.id === id && item.tamanho === tamanho)); salvarCarrinho(); atualizarBadge(); renderizarCarrinhoModal(); showToast("Item removido"); }
+    function alterarQuantidade(id, tamanho, delta) {
+        const index = carrinho.findIndex(item => item.id === id && item.tamanho === tamanho);
+        if (index !== -1) {
+            const nova = carrinho[index].quantidade + delta;
+            if (nova <= 0) removerItemCarrinho(id, tamanho);
+            else { carrinho[index].quantidade = nova; salvarCarrinho(); atualizarBadge(); renderizarCarrinhoModal(); }
+        }
+    }
+    function renderizarCarrinhoModal() {
+        if (carrinho.length === 0) { cartItemsContainer.innerHTML = `<div class="empty-cart-msg">Seu carrinho está vazio.</div>`; cartFooter.style.display = "none"; return; }
+        cartFooter.style.display = "block"; let html = "", total = 0;
+        for (let item of carrinho) {
+            const p = produtos.find(prod => prod.id === item.id);
+            if (!p) continue;
+            total += p.preco * item.quantidade;
+            html += `<div class="cart-item"><img class="cart-item-img" src="${p.imagem}"><div class="cart-item-details"><div class="cart-item-name">${p.nome}</div><div class="cart-item-size">Tamanho: ${item.tamanho}</div><div class="cart-item-price">R$ ${p.preco.toFixed(2)}</div><div class="cart-quantity"><button class="qty-decr" data-id="${p.id}" data-tamanho="${item.tamanho}">-</button><span>${item.quantidade}</span><button class="qty-incr" data-id="${p.id}" data-tamanho="${item.tamanho}">+</button><button class="remove-item" data-id="${p.id}" data-tamanho="${item.tamanho}">remover</button></div></div></div>`;
+        }
+        cartItemsContainer.innerHTML = html; cartTotalValueSpan.innerText = `R$ ${total.toFixed(2)}`;
+        document.querySelectorAll('.qty-decr').forEach(btn => btn.addEventListener('click', () => alterarQuantidade(parseInt(btn.dataset.id), btn.dataset.tamanho, -1)));
+        document.querySelectorAll('.qty-incr').forEach(btn => btn.addEventListener('click', () => alterarQuantidade(parseInt(btn.dataset.id), btn.dataset.tamanho, 1)));
+        document.querySelectorAll('.remove-item').forEach(btn => btn.addEventListener('click', () => removerItemCarrinho(parseInt(btn.dataset.id), btn.dataset.tamanho)));
+    }
+    function renderizarProdutos() {
+        let filtrados = currentFilter === "all" ? produtos : produtos.filter(p => p.categoria === currentFilter);
+        productsGrid.innerHTML = filtrados.map(p => `<div class="product-card"><img class="product-img" src="${p.imagem}" loading="lazy"><div class="product-info"><div class="product-title">${p.nome}</div><div class="product-category">${p.categoria === 'brasileiro' ? 'Time BR' : p.categoria === 'europeu' ? 'Time EU' : 'Seleção'}</div><div class="product-price">R$ ${p.preco.toFixed(2)}</div><select class="size-select" data-id="${p.id}">${tamanhosDisponiveis.map(t => `<option value="${t.br} (BR) / ${t.eu} (EU)">${t.br} (BR) / ${t.eu} (EU)</option>`).join('')}</select><button class="add-to-cart" data-id="${p.id}"><i class="fas fa-plus-circle"></i> ADICIONAR</button></div></div>`).join('');
+        document.querySelectorAll('.add-to-cart').forEach(btn => btn.addEventListener('click', (e) => { const id = parseInt(btn.dataset.id); const select = btn.closest('.product-card').querySelector('.size-select'); adicionarAoCarrinho(id, select.value); }));
+    }
+    function setActiveFilter(filter) { currentFilter = filter; renderizarProdutos(); document.querySelectorAll('[data-filter]').forEach(el => { if (el.getAttribute('data-filter') === filter) el.classList.add('active-filter'); else el.classList.remove('active-filter'); }); }
+    function buscarCEP() { const cep = document.getElementById("cep").value.replace(/\D/g, ''); if (cep.length !== 8) return; showToast("Buscando..."); fetch(`https://viacep.com.br/ws/${cep}/json/`).then(res => res.json()).then(data => { if (data.erro) { alert("CEP não encontrado."); return; } document.getElementById("endereco").value = data.logradouro || ''; document.getElementById("bairro").value = data.bairro || ''; document.getElementById("cidade").value = data.localidade || ''; document.getElementById("uf").value = data.uf || ''; atualizarMapa(); showToast("Endereço preenchido!"); }).catch(() => alert("Erro ao buscar CEP.")); }
+    function initMap(endereco = "Av. das Américas, 5000, Barra da Tijuca, Rio de Janeiro - RJ") { if (map) map.remove(); map = L.map('map').setView([-23.0014, -43.3659], 13); L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>' }).addTo(map); fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(endereco)}&limit=1`).then(res => res.json()).then(data => { if (data && data.length > 0) { const lat = parseFloat(data[0].lat), lon = parseFloat(data[0].lon); map.setView([lat, lon], 15); L.marker([lat, lon]).addTo(map).bindPopup("Localização").openPopup(); } else L.marker([-23.0014, -43.3659]).addTo(map).bindPopup("Barra da Tijuca").openPopup(); }).catch(() => L.marker([-23.0014, -43.3659]).addTo(map).bindPopup("Barra da Tijuca").openPopup()); }
+    function atualizarMapa() { const rua = document.getElementById("endereco").value, bairro = document.getElementById("bairro").value, cidade = document.getElementById("cidade").value, uf = document.getElementById("uf").value, cep = document.getElementById("cep").value; const enderecoCompleto = `${rua}, ${bairro}, ${cidade} - ${uf}, CEP: ${cep}`.trim(); if (rua && cidade && uf) initMap(enderecoCompleto); else initMap(); }
+    document.getElementById("cep").addEventListener("blur", buscarCEP); document.getElementById("endereco").addEventListener("blur", atualizarMapa); document.getElementById("bairro").addEventListener("blur", atualizarMapa); document.getElementById("cidade").addEventListener("blur", atualizarMapa); document.getElementById("uf").addEventListener("blur", atualizarMapa);
+    function gerarMensagemWhatsApp(dados) { let itensTexto = ""; dados.itens.forEach(item => { const prod = produtos.find(p => p.id === item.id); if (prod) itensTexto += `• ${prod.nome} - Tam: ${item.tamanho} - Qtd: ${item.quantidade} - R$ ${(prod.preco * item.quantidade).toFixed(2)}\n`; }); return `*NOVO PEDIDO - BRYAN IMPORTS*%0ACliente: ${dados.nome}%0ATelefone: ${dados.telefone}%0AEndereço: ${dados.endereco}%0AObs: ${dados.observacao || "Nenhuma"}%0A%0A*ITENS:*%0A${itensTexto}%0A*TOTAL: R$ ${dados.total.toFixed(2)}*%0A🔔 Pedido gerado pelo site`; }
+    checkoutForm.addEventListener("submit", (e) => { e.preventDefault(); if (carrinho.length === 0) { showToast("Carrinho vazio"); return; } const nome = document.getElementById("nomeCliente").value.trim(); const telefone = document.getElementById("telefoneCliente").value.trim(); const endereco = document.getElementById("endereco").value.trim(); const bairro = document.getElementById("bairro").value.trim(); const cidade = document.getElementById("cidade").value.trim(); const uf = document.getElementById("uf").value.trim(); const cep = document.getElementById("cep").value.trim(); const obs = document.getElementById("obs").value.trim(); if (!nome || !telefone || !endereco || !bairro || !cidade || !uf) { alert("Preencha todos os campos."); return; } const enderecoCompleto = `${endereco}, ${bairro}, ${cidade} - ${uf}, CEP: ${cep || "não informado"}`; let total = 0; const itensCarrinho = carrinho.map(item => { const prod = produtos.find(p => p.id === item.id); total += prod.preco * item.quantidade; return { id: item.id, tamanho: item.tamanho, quantidade: item.quantidade }; }); const mensagem = gerarMensagemWhatsApp({ nome, telefone, endereco: enderecoCompleto, observacao: obs, itens: itensCarrinho, total }); const urlWhatsApp = `https://wa.me/5521980862013?text=${mensagem}`; carrinho = []; salvarCarrinho(); atualizarBadge(); renderizarCarrinhoModal(); cartModal.classList.remove("open"); checkoutModal.classList.remove("open"); window.open(urlWhatsApp, "_blank"); showToast("Redirecionando..."); checkoutForm.reset(); });
+    document.getElementById("cartIcon").addEventListener("click", () => { cartModal.classList.add("open"); renderizarCarrinhoModal(); });
+    document.getElementById("closeCartBtn").addEventListener("click", () => cartModal.classList.remove("open"));
+    cartModal.addEventListener("click", (e) => { if (e.target === cartModal) cartModal.classList.remove("open"); });
+    document.getElementById("goToCheckoutBtn").addEventListener("click", () => { if (carrinho.length === 0) { showToast("Carrinho vazio"); return; } cartModal.classList.remove("open"); checkoutModal.classList.add("open"); initMap(); });
+    document.getElementById("closeCheckoutBtn").addEventListener("click", () => checkoutModal.classList.remove("open"));
+    checkoutModal.addEventListener("click", (e) => { if (e.target === checkoutModal) checkoutModal.classList.remove("open"); });
+    document.getElementById("heroShopBtn").addEventListener("click", () => document.querySelector(".products-section").scrollIntoView({ behavior: "smooth" }));
+    document.querySelectorAll('[data-filter]').forEach(el => el.addEventListener("click", () => setActiveFilter(el.getAttribute("data-filter"))));
+    carregarCarrinho(); renderizarProdutos(); setActiveFilter("all");
+</script>
+</body>
+</html>
